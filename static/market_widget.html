@@ -1,1 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시장 요약 위젯</title>
+  <style>
+    :root{
+      --bg:#0f1115;
+      --panel:#171a21;
+      --text:#eef2f7;
+      --muted:#a7b0c0;
+      --up:#ff6b6b;
+      --down:#6ea8ff;
+      --flat:#c3cad7;
+      --shadow:0 10px 30px rgba(0,0,0,.18);
+    }
 
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      padding:0;
+      font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;
+      background:transparent;
+      color:var(--text);
+    }
+
+    .widget-wrap{
+      width:100%;
+      max-width:1200px;
+      margin:0 auto;
+      background:var(--bg);
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.04);
+    }
+
+    .top-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+
+    .top-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      color:#fff;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .badge .dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:#33d17a;
+      display:inline-block;
+    }
+
+    .meta{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+
+    .refresh-btn{
+      appearance:none;
+      border:0;
+      cursor:pointer;
+      background:#242938;
+      color:#fff;
+      border-radius:12px;
+      padding:10px 14px;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .market-section{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      background:#171b23;
+    }
+
+    .market-card{
+      padding:26px 24px 24px;
+      min-height:238px;
+    }
+
+    .market-card + .market-card{
+      border-left:1px solid rgba(255,255,255,.08);
+    }
+
+    .market-name{
+      font-size:18px;
+      font-weight:800;
+      color:#fff;
+      margin-bottom:22px;
+    }
+
+    .market-value-row{
+      display:flex;
+      align-items:flex-end;
+      gap:14px;
+      margin-bottom:26px;
+      flex-wrap:wrap;
+    }
+
+    .market-value{
+      font-size:44px;
+      line-height:1;
+      font-weight:900;
+      letter-spacing:-1px;
+    }
+
+    .change-box{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:16px;
+      font-weight:800;
+      padding-bottom:5px;
+    }
+
+    .up{color:var(--up)}
+    .down{color:var(--down)}
+    .flat{color:var(--flat)}
+
+    .stats-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px 22px;
+      margin-bottom:18px;
+    }
+
+    .stat-item{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      min-width:0;
+    }
+
+    .stat-label{
+      color:#ffffff;
+      font-size:15px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    .stat-value{
+      font-size:15px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .bottom-stats{
+      display:flex;
+      flex-wrap:wrap;
+      gap:16px;
+      margin-top:14px;
+    }
+
+    .mini-stat{
+      display:flex;
+      align-items:baseline;
+      gap:6px;
+      font-size:15px;
+      font-weight:700;
+      color:#fff;
+    }
+
+    .global-wrap{
+      background:#ececec;
+      padding:22px 18px 18px;
+    }
+
+    .global-head{
+      display:flex;
+      align-items:flex-end;
+      gap:10px;
+      margin-bottom:16px;
+      flex-wrap:wrap;
+    }
+
+    .global-title{
+      color:#141414;
+      font-size:18px;
+      font-weight:900;
+    }
+
+    .global-sub{
+      color:#6e7583;
+      font-size:12px;
+      font-weight:700;
+      padding-bottom:2px;
+    }
+
+    .global-grid{
+      display:grid;
+      grid-template-columns:repeat(6, 1fr);
+      gap:12px;
+    }
+
+    .global-card{
+      background:#fff;
+      border-radius:14px;
+      padding:18px 18px 16px;
+      min-height:98px;
+      box-shadow:0 4px 14px rgba(0,0,0,.08);
+      border:1px solid rgba(0,0,0,.04);
+    }
+
+    .global-name{
+      color:#121212;
+      font-size:15px;
+      font-weight:900;
+      margin-bottom:18px;
+    }
+
+    .global-value-row{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .global-value{
+      color:#141414;
+      font-size:17px;
+      font-weight:900;
+    }
+
+    .global-change{
+      font-size:14px;
+      font-weight:800;
+    }
+
+    .footer-note{
+      padding:12px 16px 16px;
+      background:#ececec;
+      color:#7a808d;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .error-box{
+      padding:18px;
+      margin:18px;
+      border-radius:16px;
+      background:rgba(255, 95, 95, .12);
+      border:1px solid rgba(255, 95, 95, .28);
+      color:#ffd1d1;
+      display:none;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    @media (max-width: 1024px){
+      .market-section{
+        grid-template-columns:1fr;
+      }
+      .market-card + .market-card{
+        border-left:0;
+        border-top:1px solid rgba(255,255,255,.08);
+      }
+      .global-grid{
+        grid-template-columns:repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 640px){
+      .widget-wrap{
+        border-radius:0;
+      }
+      .market-card{
+        padding:20px 16px 18px;
+        min-height:auto;
+      }
+      .market-value{
+        font-size:36px;
+      }
+      .global-wrap{
+        padding:18px 12px 14px;
+      }
+      .global-grid{
+        grid-template-columns:repeat(2, 1fr);
+        gap:10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-wrap">
+    <div class="top-bar">
+      <div class="top-left">
+        <div class="badge"><span class="dot"></span><span id="delayLabel">10분 지연 데이터</span></div>
+        <div class="meta" id="updateMeta">업데이트: 불러오는 중...</div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" type="button">새로고침</button>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <section class="market-section" id="marketSection"></section>
+
+    <section class="global-wrap">
+      <div class="global-head">
+        <div class="global-title">글로벌마켓</div>
+        <div class="global-sub" id="globalBaseText">현재시간 증감 기준</div>
+      </div>
+      <div class="global-grid" id="globalGrid"></div>
+    </section>
+
+    <div class="footer-note" id="footerNote">
+      본 위젯은 정보 제공용입니다. 투자 판단의 최종 책임은 이용자에게 있습니다.
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      API_URL: "/api/market-summary",
+      AUTO_REFRESH_MS: 5 * 60 * 1000
+    };
+
+    function formatNumber(value, digits = 2) {
+      if (value === null || value === undefined || value === "") return "-";
+      const num = Number(value);
+      if (Number.isNaN(num)) return value;
+      return num.toLocaleString("ko-KR", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function formatInteger(value) {
+      if (value === null || value === undefined || value === "") return "-";
+      const num = Number(value);
+      if (Number.isNaN(num)) return value;
+      return num.toLocaleString("ko-KR");
+    }
+
+    function formatSignedNumber(value, digits = 2) {
+      const num = Number(value);
+      if (Number.isNaN(num)) return value;
+      const sign = num > 0 ? "+" : "";
+      return sign + num.toLocaleString("ko-KR", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function formatSignedIntegerWithUnit(value, unit = "억원") {
+      const num = Number(value);
+      if (Number.isNaN(num)) return String(value);
+      const sign = num > 0 ? "+" : "";
+      return `${sign}${num.toLocaleString("ko-KR")}${unit}`;
+    }
+
+    function getChangeClass(value) {
+      const num = Number(value);
+      if (num > 0) return "up";
+      if (num < 0) return "down";
+      return "flat";
+    }
+
+    function getArrow(value) {
+      const num = Number(value);
+      if (num > 0) return "▲";
+      if (num < 0) return "▼";
+      return "■";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderMarkets(markets = []) {
+      const marketSection = document.getElementById("marketSection");
+
+      marketSection.innerHTML = markets.map(market => {
+        const participants = market.participants || {};
+        const breadth = market.breadth || {};
+        const participantEntries = Object.entries(participants).slice(0, 4);
+        const breadthEntries = Object.entries(breadth);
+
+        return `
+          <div class="market-card">
+            <div class="market-name">${escapeHtml(market.name ?? "-")}</div>
+
+            <div class="market-value-row">
+              <div class="market-value ${getChangeClass(market.change)}">
+                ${formatNumber(market.value, 2)}
+              </div>
+              <div class="change-box ${getChangeClass(market.change)}">
+                <span>${getArrow(market.change)}</span>
+                <span>${formatSignedNumber(market.change, 2)}</span>
+                <span>${formatSignedNumber(market.change_pct, 2)}%</span>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              ${participantEntries.map(([label, value]) => `
+                <div class="stat-item">
+                  <div class="stat-label">${escapeHtml(label)}</div>
+                  <div class="stat-value ${getChangeClass(value)}">
+                    ${label === "베이시스"
+                      ? formatSignedNumber(value, 2)
+                      : formatSignedIntegerWithUnit(value, "억원")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            ${
+              breadthEntries.length
+                ? `
+                <div class="bottom-stats">
+                  ${breadthEntries.map(([label, value]) => `
+                    <div class="mini-stat">
+                      <span>${escapeHtml(label)}</span>
+                      <span class="${getChangeClass(
+                        label === "상승" || label === "상한" ? 1 :
+                        label === "하락" || label === "하한" ? -1 : 0
+                      )}">${formatInteger(value)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+                `
+                : ``
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderGlobalMarkets(globalMarkets = []) {
+      const globalGrid = document.getElementById("globalGrid");
+
+      globalGrid.innerHTML = globalMarkets.map(item => `
+        <div class="global-card">
+          <div class="global-name">${escapeHtml(item.name ?? "-")}</div>
+          <div class="global-value-row">
+            <div class="global-value">${formatInteger(item.value)}</div>
+            <div class="global-change ${getChangeClass(item.change_pct)}">
+              ${formatSignedNumber(item.change_pct, 2)}%
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderMeta(data) {
+      document.getElementById("delayLabel").textContent = data.delay_label || "10분 지연 데이터";
+      document.getElementById("updateMeta").textContent =
+        `업데이트: ${data.updated_at || "-"} / ${data.market_status || "-"}`;
+      document.getElementById("footerNote").textContent =
+        data.footer_note || "본 위젯은 정보 제공용입니다.";
+      document.getElementById("globalBaseText").textContent =
+        data.global_base_text || "현재시간 증감 기준";
+    }
+
+    function showError(message) {
+      const box = document.getElementById("errorBox");
+      box.style.display = "block";
+      box.textContent = message;
+    }
+
+    function hideError() {
+      const box = document.getElementById("errorBox");
+      box.style.display = "none";
+      box.textContent = "";
+    }
+
+    async function fetchMarketData() {
+      const res = await fetch(CONFIG.API_URL, {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      });
+
+      if (!res.ok) {
+        throw new Error(`API 응답 오류: ${res.status}`);
+      }
+
+      return await res.json();
+    }
+
+    async function loadData() {
+      hideError();
+      try {
+        const data = await fetchMarketData();
+        renderMeta(data);
+        renderMarkets(data.markets || []);
+        renderGlobalMarkets(data.global_markets || []);
+      } catch (error) {
+        console.error(error);
+        showError("데이터를 불러오지 못했습니다.");
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadData);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadData();
+      setInterval(loadData, CONFIG.AUTO_REFRESH_MS);
+    });
+  </script>
+</body>
+</html>
