@@ -1,8 +1,8 @@
-from flask import Flask, jsonify, render_template, make_response
+from flask import Flask, jsonify, send_from_directory
 from datetime import datetime
 import os
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="static")
 
 
 def get_sample_market_data():
@@ -77,9 +77,8 @@ def get_sample_market_data():
 
 
 @app.after_request
-def add_iframe_headers(response):
-    # iframe 삽입 허용
-    response.headers["X-Frame-Options"] = "ALLOWALL"
+def add_headers(response):
+    response.headers.pop("X-Frame-Options", None)
     response.headers["Content-Security-Policy"] = "frame-ancestors *;"
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     return response
@@ -101,16 +100,14 @@ def health():
 
 @app.route("/api/market-summary")
 def market_summary():
-    data = get_sample_market_data()
-    return jsonify(data)
+    return jsonify(get_sample_market_data())
 
 
 @app.route("/widgets/market-widget")
-def market_widget():
-    resp = make_response(render_template("market_widget.html"))
-    return resp
+def widget():
+    return send_from_directory("static", "market_widget.html")
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    app.run(host="0.0.0.0", port=port)
